@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  Rush LAB｜日韩香港代购下单
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f7f7f7; }
+    .main-card { border-radius: 20px; }
+    .top-bar {
+      background: #222831;
+      color: #FFD369;
+      padding: 1.4rem;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+    }
+  </style>
+</head>
+<body class="py-4">
+<div class="container">
+  <div class="main-card bg-white shadow-lg mx-auto" style="max-width:750px;">
+    <div class="top-bar text-center">
+      <h4 class="mb-0">Rush LAB 代购下单系统</h4>
+      <small>日货｜韩货｜香港代购 统一下单</small>
+    </div>
+
+    <div class="p-4">
+      <form id="gform" method="POST" action="你的Google表单链接在这里">
+
+        <h5 class="mb-3">👤 买家基本资料</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label>姓名</label>
+            <input type="text" name="entry.1" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label>手机号码</label>
+            <input type="text" name="entry.2" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label>Line ID</label>
+            <input type="text" name="entry.3" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label>收件地区</label>
+            <select name="entry.4" class="form-select" required>
+              <option value="台湾">台湾</option>
+              <option value="大陆">大陆</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label>完整收件地址</label>
+            <textarea name="entry.5" class="form-control" rows="2" required></textarea>
+          </div>
+        </div>
+
+        <h5 class="mt-4 mb-3">📦 代购商品清单</h5>
+        <div id="itemList">
+          <div class="row g-2 mb-2 item-row">
+            <div class="col-md-6">
+              <input type="text" class="form-control item" placeholder="商品名称/链接">
+            </div>
+            <div class="col-md-2">
+              <input type="number" class="form-control qty" min="1" value="1">
+            </div>
+            <div class="col-md-4">
+              <input type="text" class="form-control spec" placeholder="规格/颜色">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="addRow()" class="btn btn-sm btn-dark mb-3">＋新增商品栏位</button>
+
+        <h5 class="mt-4 mb-3">📝 订单备注</h5>
+        <textarea name="entry.6" class="form-control" rows="3" placeholder="合并出货、急单、特殊需求、代购备注"></textarea>
+
+        <div class="alert alert-secondary mt-4 small">
+          <strong>代购声明</strong>
+          <br>1. 国际代购可能遇到：缺货、汇率浮动、海关抽查延迟
+          <br>2. 若海关查扣/没收，本店不承担商品赔偿
+          <br>3. 运费、代购服务费确认报价后再付款
+        </div>
+
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="chk" required>
+          <label class="form-check-label">我已阅读并同意代购条款</label>
+        </div>
+
+        <!-- 隐藏栏位：自动组合所有商品 -->
+        <input type="hidden" name="entry.7" id="goodsAll">
+
+        <div class="text-center mt-4">
+          <button type="submit" class="btn btn-lg btn-dark w-100">送出代购订单</button>
+        </div>
+
+      </form>
+
+      <div id="okMsg" class="d-none alert alert-success text-center mt-4">
+        ✅ 订单提交成功！我们会尽快私信报价
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// 新增商品列
+function addRow(){
+  let html = `
+  <div class="row g-2 mb-2 item-row">
+    <div class="col-md-6"><input type="text" class="form-control item" placeholder="商品名称/链接"></div>
+    <div class="col-md-2"><input type="number" class="form-control qty" min="1" value="1"></div>
+    <div class="col-md-4"><input type="text" class="form-control spec" placeholder="规格/颜色"></div>
+  </div>`;
+  document.getElementById("itemList").innerHTML += html;
+}
+
+// 送出前自动把所有商品整合成文字
+document.getElementById("gform").addEventListener("submit",function(e){
+  let list = [];
+  document.querySelectorAll(".item-row").forEach(row=>{
+    let name = row.querySelector(".item").value;
+    let qty = row.querySelector(".qty").value;
+    let spec = row.querySelector(".spec").value;
+    if(name) list.push(`【${qty}件】${name}｜${spec}`);
+  });
+  document.getElementById("goodsAll").value = list.join("\n");
+
+  // 显示成功讯息
+  e.preventDefault();
+  let form = this;
+  fetch(form.action,{method:"POST",body:new FormData(form),mode:"no-cors"})
+  .then(()=>{
+    document.getElementById("okMsg").classList.remove("d-none");
+    form.reset();
+    document.getElementById("itemList").innerHTML = "";
+  });
+});
+</script>
+
+</body>
+</html>
